@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Temperature Update</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f0f4f8;
+        }
+        .weather-card {
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            text-align: center;
+            width: 300px;
+        }
+        .city {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+        }
+        .temp {
+            font-size: 50px;
+            font-weight: bold;
+            color: #e67e22;
+            margin: 15px 0;
+        }
+        .details {
+            font-size: 16px;
+            color: #666;
+        }
+        .update-time {
+            font-size: 12px;
+            color: #999;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="weather-card">
+    <div class="city" id="city-name">Kushtia</div>
+    <div class="temp" id="temperature">--°C</div>
+    <div class="details">
+        Humidity: <span id="humidity">--</span>% | Wind: <span id="wind">--</span> km/h
+    </div>
+    <div class="update-time" id="last-updated">Updating...</div>
+</div>
+
+<script>
+    // Kushtia er Latitude o Longitude (onno jaygar jonno change korte paren)
+    const latitude = 23.9013;
+    const longitude = 89.1204;
+
+    async function fetchLiveTemperature() {
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,wind_speed_10m`;
+
+        try {
+            const response = await fetch(url);
+            const data = await response.json();
+
+            const temp = data.current.temperature_2m;
+            const humidity = data.current.relative_humidity_2m;
+            const wind = data.current.wind_speed_10m;
+
+            document.getElementById('temperature').innerText = `${temp}°C`;
+            document.getElementById('humidity').innerText = humidity;
+            document.getElementById('wind').innerText = wind;
+
+            const now = new Date();
+            document.getElementById('last-updated').innerText = `Last updated: ${now.toLocaleTimeString()}`;
+        } catch (error) {
+            console.error('Error fetching weather data:', error);
+            document.getElementById('last-updated').innerText = 'Failed to load data';
+        }
+    }
+
+    // Prothom bar page load hole data anbe
+    fetchLiveTemperature();
+
+    // Proti 5 minute por por auto update hobe (300000 milliseconds = 5 minutes)
+    setInterval(fetchLiveTemperature, 300000);
+</script>
+
+</body>
+</html>
