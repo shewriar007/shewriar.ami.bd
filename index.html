@@ -70,39 +70,3 @@
     <span class="city">Kushtia</span>
     <span class="temp" id="temperature">--°C</span>
 </div>
-
-<!-- Apnar website er baki content ekhane thakbe -->
-<div class="demo-content">
-    <h2>Apnar Website er Main Content</h2>
-    <p>Page scroll korleo uporer bam kone live temperature fixed thakbe.</p>
-</div>
-
-<script>
-    // Kushtia er Latitude o Longitude
-    const latitude = 23.9013;
-    const longitude = 89.1204;
-
-    async function fetchLiveTemperature() {
-        const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m`;
-
-        try {
-            const response = await fetch(url);
-            const data = await response.json();
-            const temp = data.current.temperature_2m;
-
-            document.getElementById('temperature').innerText = `${temp}°C`;
-        } catch (error) {
-            console.error('Error:', error);
-            document.getElementById('temperature').innerText = 'N/A';
-        }
-    }
-
-    // Prothom bar load hobe
-    fetchLiveTemperature();
-
-    // Proti 5 minute por por auto update hobe
-    setInterval(fetchLiveTemperature, 300000);
-</script>
-
-</body>
-</html>
