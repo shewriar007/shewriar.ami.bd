@@ -3,70 +3,259 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Top-Left Live Temperature</title>
+    <title>Free Booklist Library</title>
     <style>
+        * { box-sizing: border-box; }
         body {
-            font-family: Arial, sans-serif;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             margin: 0;
-            padding: 20px;
-            background-color: #f4f6f8;
+            padding: 80px 20px 40px;
+            background: #f4f6f9;
+            color: #1f2937;
         }
 
-        /* Top-Left Live Weather Widget Style */
+        /* Top-Left Live Temperature Widget */
         .weather-widget {
             position: fixed;
             top: 15px;
             left: 15px;
-            background: rgba(255, 255, 255, 0.95);
+            background: rgba(255, 255, 255, 0.96);
             padding: 8px 14px;
             border-radius: 30px;
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
             display: flex;
             align-items: center;
             gap: 8px;
-            z-index: 9999; /* Sobkichur upore thakbe */
+            z-index: 9999;
             font-size: 14px;
-            color: #333;
-            border: 1px solid #e0e0e0;
+            border: 1px solid #e5e7eb;
         }
-
         .weather-dot {
             width: 8px;
             height: 8px;
-            background-color: #2ecc71; /* Live indicator green dot */
+            background: #22c55e;
             border-radius: 50%;
             animation: blink 1.5s infinite;
         }
-
         @keyframes blink {
             0%, 100% { opacity: 1; }
             50% { opacity: 0.3; }
         }
+        .temp { font-weight: 700; color: #ea580c; }
 
-        .temp {
-            font-weight: bold;
-            font-size: 16px;
-            color: #e67e22;
+        /* Library Header & Controls */
+        .container {
+            max-width: 1050px;
+            margin: 0 auto;
         }
-
-        .city {
-            font-weight: 600;
-            color: #555;
-        }
-
-        /* Demo content bujhar jonno */
-        .demo-content {
-            margin-top: 80px;
+        .header {
             text-align: center;
-            color: #666;
+            margin-bottom: 24px;
         }
+        .header h1 { margin: 0 0 8px; font-size: 2rem; }
+        .header p { margin: 0; color: #6b7280; }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: space-between;
+            margin-bottom: 24px;
+        }
+        .search-box {
+            flex: 1 1 280px;
+            padding: 12px 16px;
+            border: 1px solid #d1d5db;
+            border-radius: 10px;
+            font-size: 15px;
+            background: #fff;
+        }
+        .categories {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .cat-btn {
+            padding: 10px 16px;
+            border: 1px solid #d1d5db;
+            background: #fff;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+        .cat-btn.active, .cat-btn:hover {
+            background: #2563eb;
+            color: #fff;
+            border-color: #2563eb;
+        }
+
+        /* Book Grid */
+        .book-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+            gap: 18px;
+        }
+        .book-card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 16px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border: 1px solid #e5e7eb;
+        }
+        .badge {
+            display: inline-block;
+            font-size: 12px;
+            font-weight: 600;
+            background: #eff6ff;
+            color: #1d4ed8;
+            padding: 4px 10px;
+            border-radius: 999px;
+            margin-bottom: 10px;
+            width: fit-content;
+        }
+        .book-title {
+            margin: 0 0 6px;
+            font-size: 1.1rem;
+            color: #111827;
+        }
+        .book-author {
+            margin: 0 0 14px;
+            font-size: 0.92rem;
+            color: #6b7280;
+        }
+        .read-btn {
+            display: block;
+            text-align: center;
+            text-decoration: none;
+            background: #16a34a;
+            color: #fff;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+        .read-btn:hover { background: #15803d; }
     </style>
 </head>
 <body>
 
-<!-- Top-Left Weather Widget -->
+<!-- Top-Left Live Temperature -->
 <div class="weather-widget">
-    <span class="weather-dot" title="Live"></span>
-    <span class="city">Kushtia</span>
+    <span class="weather-dot"></span>
+    <span>Kushtia</span>
     <span class="temp" id="temperature">--°C</span>
 </div>
+
+<div class="container">
+    <div class="header">
+        <h1>Free Booklist</h1>
+        <p>যেকোনো বই সার্চ করুন এবং ফ্রি পড়ুন</p>
+    </div>
+
+    <div class="controls">
+        <input type="text" id="searchInput" class="search-box" placeholder="বই বা লেখকের নাম লিখুন...">
+        <div class="categories" id="categoryButtons">
+            <button class="cat-btn active" data-cat="All">All</button>
+            <button class="cat-btn" data-cat="Classics">Classics</button>
+            <button class="cat-btn" data-cat="Science">Science</button>
+            <button class="cat-btn" data-cat="Programming">Programming</button>
+        </div>
+    </div>
+
+    <div class="book-grid" id="bookGrid"></div>
+</div>
+
+<script>
+    // আপনার ফ্রি বইয়ের তালিকা (নিজের Google Drive / PDF / Archive লিংক দিতে পারেন)
+    const books = [
+        {
+            title: "Pride and Prejudice",
+            author: "Jane Austen",
+            category: "Classics",
+            url: "https://www.gutenberg.org/ebooks/1342"
+        },
+        {
+            title: "Frankenstein",
+            author: "Mary Shelley",
+            category: "Classics",
+            url: "https://www.gutenberg.org/ebooks/84"
+        },
+        {
+            title: "On the Origin of Species",
+            author: "Charles Darwin",
+            category: "Science",
+            url: "https://www.gutenberg.org/ebooks/1228"
+        },
+        {
+            title: "Eloquent JavaScript",
+            author: "Marijn Haverbeke",
+            category: "Programming",
+            url: "https://eloquentjavascript.net/"
+        }
+    ];
+
+    let activeCategory = "All";
+
+    function renderBooks() {
+        const query = document.getElementById("searchInput").value.toLowerCase().trim();
+        const grid = document.getElementById("bookGrid");
+
+        const filtered = books.filter(book => {
+            const matchCat = activeCategory === "All" || book.category === activeCategory;
+            const matchText =
+                book.title.toLowerCase().includes(query) ||
+                book.author.toLowerCase().includes(query);
+            return matchCat && matchText;
+        });
+
+        if (filtered.length === 0) {
+            grid.innerHTML = `<p>কোনো বই পাওয়া যায়নি।</p>`;
+            return;
+        }
+
+        grid.innerHTML = filtered.map(book => `
+            <div class="book-card">
+                <div>
+                    <span class="badge">${book.category}</span>
+                    <h3 class="book-title">${book.title}</h3>
+                    <p class="book-author">লেখক: ${book.author}</p>
+                </div>
+                <a class="read-btn" href="${book.url}" target="_blank" rel="noopener noreferrer">Free Read</a>
+            </div>
+        `).join("");
+    }
+
+    document.getElementById("searchInput").addEventListener("input", renderBooks);
+
+    document.querySelectorAll(".cat-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+            document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            activeCategory = btn.dataset.cat;
+            renderBooks();
+        });
+    });
+
+    renderBooks();
+
+    // Top-Left Live Temperature Fetch
+    async function fetchLiveTemperature() {
+        const url = "https://api.open-meteo.com/v1/forecast?latitude=23.9013&longitude=89.1204&current=temperature_2m";
+        try {
+            const res = await fetch(url);
+            const data = await res.json();
+            document.getElementById("temperature").innerText = `${data.current.temperature_2m}°C`;
+        } catch {
+            document.getElementById("temperature").innerText = "N/A";
+        }
+    }
+    fetchLiveTemperature();
+    setInterval(fetchLiveTemperature, 300000);
+</script>
+
+</body>
+</html>
