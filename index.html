@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ঘোড়ার ডিমের বিলবোর্ড</title>
+<meta name="claude:search" content="A demo of a take-over photo billboard in Bangla and English, drawn as a comic wanted poster on a Dhaka rooftop at dusk. Visitors add a photo and name, run a pretend ৳20 payment, approve it in a demo admin panel and download the poster.">
+<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@500;700;800&family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--dusk:#1f1838;--panel:#2d2349;--rust:#7c3a22;--paper:#efe0b8;--ink:#21170f;--red:#c3241c;--yellow:#ffca1f;--slate:#26332f;--cream:#fff3d6;--display:'Anek Bangla','Noto Sans Bengali',sans-serif;--body:'Hind Siliguri','Noto Sans Bengali',sans-serif;color-scheme:dark}
+/* layout: header, tabs, one view at a time; board = scene + actions (side by side when wide) */
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--dusk)}
+body{font:16px/1.55 var(--body);color:var(--cream)}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+h2,h3{font-family:var(--display);text-wrap:balance;margin:0 0 12px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.wrap{max-width:860px;margin:0 auto;padding:12px 16px 40px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font:800 24px/1.2 var(--display);color:var(--yellow);text-decoration:none}
+#lang,.ghost{background:none;color:var(--cream);border:1.5px solid #fff5;border-radius:8px;padding:6px 14px}
+nav{display:flex;gap:6px;margin:12px 0}
+nav a{flex:1;text-align:center;color:var(--cream);text-decoration:none;padding:8px 4px;border-bottom:3px solid #fff2;font-weight:600}
+nav a[aria-current]{border-color:var(--yellow);color:var(--yellow)}
+.demo{margin:0 0 14px;font-size:14px;background:var(--panel);border-radius:8px;padding:8px 12px}
+</style>
+<div class="wrap">
+<header>
+  <a class="brand" href="#board" data-en="Ghorar Dim">ঘোড়ার ডিম</a>
+  <button id="lang" type="button">English</button>
+</header>
+<nav>
+  <a href="#board" data-en="Billboard">বিলবোর্ড</a>
+  <a href="#fame" data-en="Hall of fame">হল অব ফেম</a>
+  <a href="#admin" data-en="Admin (demo)">অ্যাডমিন (ডেমো)</a>
+</nav>
+<p class="demo" data-en="Demo: no money is taken, and everything stays in this browser only.">ডেমো: কোনো টাকা কাটা হয় না, আর সব তথ্য শুধু এই ব্রাউজারেই থাকে।</p>
+
+<style>
+.stage{display:grid;gap:18px;grid-template-columns:minmax(0,440px);justify-content:center;align-items:start}
+@media (min-width:780px){.stage{grid-template-columns:minmax(0,440px) minmax(0,320px)}}
+.scene{position:relative;border-radius:14px;overflow:hidden;padding:30px 14px 0;isolation:isolate}
+#sky{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.lamps{display:flex;justify-content:space-around;margin-bottom:-2px}
+.lamps i{width:34px;height:12px;background:#17111f;border-radius:14px 14px 0 0;box-shadow:0 10px 22px 8px #ffd77a88}
+.billboard{padding:10px;border-radius:6px;box-shadow:0 12px 28px #0008;background:radial-gradient(circle at 8% 12%,#b4622d 0 5%,transparent 14%),radial-gradient(circle at 94% 40%,#4a2114 0 4%,transparent 13%),radial-gradient(circle at 30% 98%,#b4622d 0 3%,transparent 12%),var(--rust)}
+.poster{position:relative;overflow:hidden;text-align:center;color:var(--ink);padding:10px 14px 0;background:radial-gradient(circle at 85% 8%,#b8934f55,transparent 30%),radial-gradient(circle at 10% 75%,#b8934f55,transparent 35%),var(--paper)}
+.gift{margin:0;text-align:left;font:600 13px var(--body);min-height:20px;overflow-wrap:anywhere}
+.poster h1{margin:0;font:800 clamp(40px,13vw,58px)/1.2 var(--display);color:var(--red)}
+.wanted{margin:-4px 0 8px;font:800 22px var(--display);letter-spacing:.35em;padding-left:.35em}
+.mug{position:relative;width:74%;margin:0 auto;border:5px solid var(--ink)}
+.mug canvas{display:block;width:100%;height:auto}
+.stamp{position:absolute;right:-30px;bottom:14px;transform:rotate(-14deg);font:800 30px var(--display);color:var(--red);border:4px double var(--red);padding:0 12px;border-radius:6px;background:#efe0b8cc}
+.slate{width:74%;margin:8px auto 0;background:var(--slate);color:#f4f4ee;border-radius:4px;padding:6px 8px;overflow-wrap:anywhere}
+.slate strong{display:block;font:700 24px/1.35 var(--display)}
+.slate span{font:13px ui-monospace,monospace}
+.msg{margin:8px 0 0;font-weight:600;overflow-wrap:anywhere}
+.plink{color:#0b4a8f;font-size:14px}
+.fine{margin:6px 0 8px;font-size:12px}
+.tape{margin:0 -30px;padding:4px 0;transform:rotate(-2deg);translate:0 -3px;white-space:nowrap;overflow:hidden;background:var(--yellow);border-block:5px dashed var(--ink);font:800 15px var(--display)}
+.legs{height:64px;margin:0 16%;border-inline:10px solid #221626;background:repeating-linear-gradient(45deg,transparent 0 14px,#221626 14px 18px),repeating-linear-gradient(-45deg,transparent 0 14px,#221626 14px 18px)}
+.actions{display:grid;gap:12px}
+.timer{background:var(--panel);border-radius:10px;padding:10px 14px;text-align:center}
+.timer span{display:block;font-size:14px}
+.timer b{font:700 22px var(--display);color:var(--yellow);font-variant-numeric:tabular-nums}
+.btn{width:100%;border:0;border-radius:12px;padding:15px 16px;font:700 19px/1.4 var(--display);box-shadow:0 5px 0 #0007}
+.btn:active{translate:0 3px;box-shadow:0 2px 0 #0007}
+.red{background:var(--red);color:#fff}
+.yellow{background:var(--yellow);color:var(--ink)}
+.pair{display:flex;gap:10px}
+.pair button{flex:1}
+</style>
+<section id="v-board">
+ <div class="stage">
+  <div>
+   <div class="scene">
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <div class="lamps"><i></i><i></i><i></i></div>
+    <div class="billboard">
+     <article class="poster">
+      <p class="gift" id="pGift"></p>
+      <h1>ধরিয়ে দিন</h1>
+      <p class="wanted">WANTED</p>
+      <div class="mug"><canvas id="mug" width="600" height="600" role="img" aria-label="বিলবোর্ডের ছবি"></canvas><span class="stamp">পলাতক</span></div>
+      <div class="slate"><strong id="pName">…</strong><span id="pCase"></span></div>
+      <p class="msg" id="pMsg"></p>
+      <a class="plink" id="pLink" target="_blank" rel="noopener noreferrer nofollow" hidden></a>
+      <p class="fine" data-en="Just for fun. This is not a police notice.">মজার পোস্টার। এটা পুলিশের কোনো নোটিশ নয়।</p>
+      <div class="tape">ঘোড়ার ডিম • পার হবেন না • ঘোড়ার ডিম • পার হবেন না • ঘোড়ার ডিম</div>
+     </article>
+    </div>
+    <div class="legs"></div>
+   </div>
+  </div>
+  <div class="actions">
+   <div class="timer"><span data-en="On the billboard for">বিলবোর্ডে আছেন</span><b id="timer">—</b></div>
+   <button type="button" class="btn red" id="goJoin" data-en="Put your photo and name on the billboard ৳20">বিলবোর্ডে নিজের পছন্দের ছবি এবং নাম দিন ৳২০</button>
+   <button type="button" class="btn yellow" id="dl" data-en="Download this picture">ছবিটি ডাউনলোড করুন</button>
+   <div class="pair">
+    <button type="button" class="ghost" id="removeMe" data-en="That's me, remove it">এটা আমি, সরাব</button>
+    <button type="button" class="ghost" id="report" data-en="Report">রিপোর্ট</button>
+   </div>
+  </div>
+ </div>
+</section>
+
+<style>
+.narrow{max-width:460px;margin:0 auto}
+#form{display:grid;gap:6px}
+#form label{font-weight:600;margin-top:8px}
+#form input:not([type=checkbox]),#form textarea,dialog textarea{width:100%;background:#fff;color:var(--ink);border:2px solid #0003;border-radius:8px;padding:10px}
+#form .check{display:flex;gap:10px;align-items:flex-start;font-weight:400}
+#form .check input{width:20px;height:20px;flex:none;margin-top:3px}
+#prev{width:120px;height:120px;object-fit:cover;border-radius:8px;filter:grayscale(1)}
+.err{color:#ffb4a8;font-weight:600;margin:6px 0;min-height:1.5em}
+</style>
+<section id="v-join" class="narrow" hidden>
+ <h2 data-en="Make your poster">আপনার পোস্টার বানান</h2>
+ <form id="form" novalidate>
+  <label for="f-photo" data-en="Photo">ছবি</label>
+  <input type="file" id="f-photo" accept="image/*">
+  <img id="prev" alt="" hidden>
+  <label for="f-name" data-en="Name">নাম</label>
+  <input id="f-name" maxlength="28" autocomplete="off">
+  <label class="check"><input type="checkbox" id="f-anon"><span data-en="Stay anonymous">নাম গোপন রাখুন</span></label>
+  <label for="f-msg" data-en="Message">বার্তা</label>
+  <textarea id="f-msg" maxlength="80" rows="2"></textarea>
+  <label for="f-gift" data-en="A Gift By (optional)">A Gift By (ঐচ্ছিক)</label>
+  <input id="f-gift" maxlength="28" autocomplete="off">
+  <label for="f-link" data-en="Link (optional)">লিংক (ঐচ্ছিক)</label>
+  <input id="f-link" type="url" placeholder="https://">
+  <label for="f-email" data-en="Email, so we can tell you when someone replaces you">ইমেইল (কেউ আপনাকে সরালে জানানো হবে)</label>
+  <input id="f-email" type="email">
+  <label class="check"><input type="checkbox" id="f-consent"><span data-en="This is my photo, or I have the person's permission">ছবিটি আমার, অথবা যার ছবি তার অনুমতি নিয়েছি</span></label>
+  <p class="demo" data-en="Your photo goes up after approval. If it is rejected, your ৳20 is refunded.">অনুমোদনের পর ছবি বিলবোর্ডে উঠবে। বাতিল হলে ৳২০ ফেরত দেওয়া হবে।</p>
+  <p class="err" id="err" role="alert"></p>
+  <button class="btn red" type="submit" id="submit">৳২০ পেমেন্টে যান</button>
+ </form>
+</section>
+
+<style>
+.list{list-style:none;padding:0;margin:0 0 22px;display:grid;gap:8px}
+.list li{display:flex;gap:12px;align-items:center;background:var(--panel);border-radius:10px;padding:10px;flex-wrap:wrap}
+.list img{width:52px;height:52px;border-radius:8px;object-fit:cover;filter:grayscale(1)}
+.list .info{flex:1;min-width:140px;overflow-wrap:anywhere}
+.list small{display:block;opacity:.8}
+.list button{border:0;border-radius:8px;padding:7px 14px;font-weight:600}
+.ok{background:var(--yellow);color:var(--ink)}
+.no{background:var(--red);color:#fff}
+.stats{display:flex;gap:8px;margin:0 0 20px}
+.stats div{flex:1;background:var(--panel);border-radius:10px;padding:10px;text-align:center}
+.stats dt{font-size:13px}
+.stats dd{margin:0;font:800 26px var(--display);color:var(--yellow)}
+</style>
+<section id="v-fame" class="narrow" hidden>
+ <h2 data-en="Hall of fame">হল অব ফেম</h2>
+ <ol class="list" id="fameList"></ol>
+</section>
+
+<section id="v-admin" class="narrow" hidden>
+ <h2 data-en="Admin (demo)">অ্যাডমিন (ডেমো)</h2>
+ <p data-en="On a real site this page is locked with a password.">আসল সাইটে এই পাতা পাসওয়ার্ড দিয়ে বন্ধ থাকবে।</p>
+ <dl class="stats">
+  <div><dt data-en="Takeovers">টেকওভার</dt><dd id="sTake">০</dd></div>
+  <div><dt data-en="Money (demo)">আয় (ডেমো)</dt><dd id="sMoney">৳০</dd></div>
+  <div><dt data-en="Visits here">ভিজিট (এখানে)</dt><dd id="sVisit">০</dd></div>
+ </dl>
+ <h3 data-en="Waiting for approval">অনুমোদনের অপেক্ষায়</h3>
+ <ul class="list" id="pendList"></ul>
+ <h3 data-en="Reports and removals">রিপোর্ট ও সরানো ছবি</h3>
+ <ul class="list" id="repList"></ul>
+ <button type="button" class="btn yellow" id="freeAdd" data-en="Add a free takeover">ফ্রি টেকওভার যোগ করুন</button>
+</section>
+</div>
+
+<style>
+dialog{width:min(92vw,400px);border:0;border-radius:14px;background:var(--panel);color:var(--cream);padding:20px;text-align:center}
+dialog::backdrop{background:#000a}
+dialog .btn{margin:8px 0 12px}
+dialog img{max-width:100%;max-height:62vh}
+#toast{position:fixed;left:16px;right:16px;bottom:16px;margin:auto;max-width:420px;background:var(--cream);color:var(--ink);padding:10px 14px;border-radius:10px;font-weight:600;text-align:center;z-index:30}
+#egg{position:fixed;inset:0;z-index:20;background:#140f26ee;display:grid;place-content:center;justify-items:center;gap:18px}
+.eggbox{position:relative;width:200px;height:250px;animation:shake .25s 0s 5}
+.half{position:absolute;inset:0;background:radial-gradient(circle at 35% 30%,#fffdf5,#e8cf9c);border-radius:50% 50% 50% 50%/60% 60% 40% 40%}
+.half.top{clip-path:polygon(0 0,100% 0,100% 50%,83% 58%,66% 46%,50% 58%,33% 46%,16% 58%,0 50%);animation:up .7s 1.3s forwards}
+.half.bot{clip-path:polygon(0 50%,16% 58%,33% 46%,50% 58%,66% 46%,83% 58%,100% 50%,100% 100%,0 100%);animation:down .7s 1.3s forwards}
+#eggPhoto{position:absolute;left:20px;top:45px;width:160px;height:160px;border-radius:50%;border:5px solid var(--yellow);opacity:0;animation:pop .6s 1.5s forwards}
+@keyframes shake{25%{rotate:-7deg}75%{rotate:7deg}}
+@keyframes up{to{translate:0 -110px;rotate:-20deg;opacity:0}}
+@keyframes down{to{translate:0 110px;rotate:14deg;opacity:0}}
+@keyframes pop{from{opacity:0;scale:.3}to{opacity:1;scale:1.15}}
+</style>
+<dialog id="box"><h3 id="bTitle"></h3><p id="bText"></p><textarea id="bInput" rows="3" hidden></textarea><button type="button" class="btn red" id="bOk"></button><button type="button" class="ghost" id="bNo"></button></dialog>
+<dialog id="posterDlg"><img id="posterImg" alt="পোস্টার"><p data-en="Press and hold the picture to save it.">ছবিটি চেপে ধরে সেভ করুন।</p><button type="button" class="ghost" id="posterClose" data-en="Close">বন্ধ করুন</button></dialog>
+<div id="egg" hidden aria-hidden="true"><div class="eggbox"><canvas id="eggPhoto" width="320" height="320"></canvas><div class="half bot"></div><div class="half top"></div></div><p>ডিম ফুটছে…</p></div>
+<div id="toast" role="status" hidden></div>
+
+<script>
+const DOMAIN = 'ghorardimerwebsite.com';
+const KEY = 'gd_billboard_v1';
+const BANNED = ['casino','betting','1xbet','melbet','bet365','porn','xxx','জুয়া','বেটিং','ক্যাসিনো','আওয়ামী','বিএনপি','জামায়াত','awami','bnp','jamaat'].map(w => w.normalize('NFC'));
+const $ = id => document.getElementById(id);
+
+let S = { current:{ sample:true, id:0, since:Date.now() }, fame:[], pending:[], reports:[], money:0, takeovers:0, visits:0, next:1, lang:'bn' };
+try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
+S.visits++;
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); }
+  catch (e) { toast(L('ব্রাউজারে জায়গা নেই, রিফ্রেশ করলে তথ্য হারাতে পারে।', 'Browser storage is full; a refresh may lose data.')); }
+}
+
+const L = (bn, en) => S.lang === 'bn' ? bn : en;
+const num = v => S.lang === 'bn' ? String(v).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]) : String(v);
+function duration(ms) {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  const d = Math.floor(s / 86400), h = Math.floor(s / 3600) % 24, m = Math.floor(s / 60) % 60;
+  const parts = S.lang === 'bn' ? [d+' দিন', h+' ঘণ্টা', m+' মিনিট', s%60+' সেকেন্ড'] : [d+'d', h+'h', m+'m', s%60+'s'];
+  return num(parts.slice(d ? 0 : h ? 1 : m ? 2 : 3).join(' '));
+}
+const caseNo = p => (S.lang === 'bn' ? 'মামলা নং ' : 'Case no. ') + 'GD-' + String(p.id || 0).padStart(4, '0');
+function nameOf(p) {
+  if (p.removed) return L('ছবি সরানো হয়েছে', 'Photo removed');
+  if (p.sample) return L('ডিম মিয়া (নমুনা)', 'Egg Mia (sample)');
+  return p.name || L('নাম গোপন', 'Anonymous');
+}
+const msgOf = p => p.removed ? L('জায়গাটা এখন খালি।', 'This spot is free.') : p.sample ? L('প্রথম জন না আসা পর্যন্ত আমিই আছি।', 'I stay here until the first person arrives.') : (p.msg || '');
+
+let toastTimer;
+function toast(text) {
+  $('toast').textContent = text; $('toast').hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').hidden = true, 4500);
+}
+function ask({ title, text, ok, input }) {
+  return new Promise(done => {
+    $('bTitle').textContent = title; $('bText').textContent = text; $('bOk').textContent = ok;
+    $('bNo').textContent = L('বাতিল', 'Cancel'); $('bInput').hidden = !input; $('bInput').value = '';
+    $('bInput').setAttribute('aria-label', title);
+    const finish = v => { $('box').close(); done(v); };
+    $('bOk').onclick = () => finish(input ? ($('bInput').value.trim() || '-') : true);
+    $('bNo').onclick = () => finish(null);
+    $('box').oncancel = () => done(null);
+    $('box').showModal();
+  });
+}
+
+const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+
+async function drawMug(canvas, p) {
+  const c = canvas.getContext('2d'), W = canvas.width;
+  c.save(); c.scale(W / 600, W / 600);
+  c.fillStyle = '#cfc9bb'; c.fillRect(0, 0, 600, 600);
+  let img = null;
+  if (p.photo && !p.removed) img = await loadImg(p.photo).catch(() => null);
+  if (img) {
+    const side = Math.min(img.width, img.height);
+    c.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 600, 600);
+    const px = c.getImageData(0, 0, W, W), a = px.data;
+    for (let i = 0; i < a.length; i += 4) { const g = (a[i]*.3 + a[i+1]*.59 + a[i+2]*.11 - 128) * 1.15 + 128; a[i] = a[i+1] = a[i+2] = g; }
+    c.putImageData(px, 0, 0);
+  } else {
+    c.strokeStyle = '#8b857a'; c.lineWidth = 3;
+    for (let y = 60; y < 600; y += 60) { c.beginPath(); c.moveTo(0, y); c.lineTo(600, y); c.stroke(); }
+    c.fillStyle = '#f7f3e8'; c.strokeStyle = '#222'; c.lineWidth = 9;
+    c.beginPath(); c.ellipse(300, 330, 160, 210, 0, 0, 7); c.fill(); c.stroke();
+    if (p.removed) { c.fillStyle = '#222'; c.font = '800 190px sans-serif'; c.textAlign = 'center'; c.fillText('?', 300, 400); }
+    else {
+      c.fillStyle = '#222';
+      for (const x of [240, 360]) { c.beginPath(); c.arc(x, 280, 16, 0, 7); c.fill(); c.beginPath(); c.arc(x, 280, 45, 0, 7); c.stroke(); }
+      c.beginPath(); c.moveTo(285, 280); c.lineTo(315, 280); c.stroke();
+      c.beginPath(); c.moveTo(300, 370); c.quadraticCurveTo(230, 345, 200, 405); c.quadraticCurveTo(260, 415, 300, 385); c.quadraticCurveTo(340, 415, 400, 405); c.quadraticCurveTo(370, 345, 300, 370); c.fill();
+    }
+  }
+  c.restore();
+}
+
+function applyLang() {
+  document.documentElement.lang = S.lang;
+  document.querySelectorAll('[data-en]').forEach(el => {
+    if (el.dataset.bn === undefined) el.dataset.bn = el.textContent;
+    el.textContent = S.lang === 'bn' ? el.dataset.bn : el.dataset.en;
+  });
+  $('lang').textContent = S.lang === 'bn' ? 'English' : 'বাংলা';
+}
+
+async function renderBoard() {
+  const p = S.current;
+  $('pGift').textContent = p.gift && !p.removed ? 'A Gift By: ' + p.gift : '';
+  $('pName').textContent = nameOf(p);
+  $('pCase').textContent = caseNo(p);
+  $('pMsg').textContent = msgOf(p);
+  const link = !p.removed && /^https:\/\//i.test(p.link || '') ? p.link : '';
+  $('pLink').hidden = !link;
+  if (link) { $('pLink').href = link; $('pLink').textContent = L('লিংক দেখুন', 'Open link'); } else $('pLink').removeAttribute('href');
+  $('removeMe').disabled = $('report').disabled = !!(p.sample || p.removed);
+  tick();
+  await drawMug($('mug'), p);
+}
+function tick() { $('timer').textContent = S.current.removed ? '—' : duration(Date.now() - S.current.since); }
+
+function row(list, p, title, sub, buttons) {
+  const li = document.createElement('li');
+  if (p && p.photo) { const i = document.createElement('img'); i.src = p.photo; i.alt = ''; li.append(i); }
+  const info = document.createElement('div'); info.className = 'info';
+  const b = document.createElement('b'); b.textContent = title;
+  const s = document.createElement('small'); s.textContent = sub;
+  info.append(b, s); li.append(info);
+  for (const [label, cls, fn] of buttons || []) {
+    const btn = document.createElement('button'); btn.type = 'button'; btn.className = cls; btn.textContent = label; btn.onclick = fn; li.append(btn);
+  }
+  list.append(li);
+}
+function empty(list, text) { const li = document.createElement('li'); li.textContent = text; list.append(li); }
+
+function renderLists() {
+  const f = $('fameList'); f.textContent = '';
+  if (!S.fame.length) empty(f, L('এখনো কেউ সরেনি। কেউ জায়গা হারালে এখানে দেখা যাবে।', 'No one has been replaced yet. Past owners show up here.'));
+  S.fame.forEach(p => row(f, p, p.name || L('নাম গোপন', 'Anonymous'), L('ছিলেন ', 'Lasted ') + duration(p.ms)));
+
+  $('sTake').textContent = num(S.takeovers); $('sMoney').textContent = '৳' + num(S.money); $('sVisit').textContent = num(S.visits);
+  const q = $('pendList');
