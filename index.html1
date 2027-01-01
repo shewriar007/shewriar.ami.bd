@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Timeline: The Road to AGI</title>
+  <style>
+    :root {
+      --bg: #080a0f; --panel: #0e131d; --card: rgba(16, 22, 34, 0.72);
+      --border: rgba(255, 255, 255, 0.12); --text: #eef2f7; --muted: #8b95a7;
+      --accent: #7aa2ff; --line: rgba(255, 255, 255, 0.18);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: radial-gradient(circle at 20% 0%, #121a2b 0%, var(--bg) 55%);
+      color: var(--text); font-family: Inter, system-ui, sans-serif;
+      padding-bottom: 120px; line-height: 1.5;
+    }
+    .container { max-width: 820px; margin: 0 auto; padding: 48px 20px 24px; }
+    h1 { font-size: clamp(2rem, 5vw, 3rem); font-weight: 700; letter-spacing: -0.03em; margin-bottom: 14px; }
+    .subtitle { color: var(--muted); font-size: 0.98rem; margin-bottom: 22px; max-width: 68ch; }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 36px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+    .filter-btn { background: var(--panel); color: var(--muted); border: 1px solid var(--border); padding: 6px 14px; border-radius: 999px; font-size: 0.85rem; cursor: pointer; }
+    .filter-btn:hover, .filter-btn.active { color: var(--text); border-color: var(--accent); background: rgba(122, 162, 255, 0.14); }
+    .search { background: var(--panel); color: var(--text); border: 1px solid var(--border); padding: 7px 14px; border-radius: 999px; font-size: 0.85rem; outline: none; min-width: 190px; }
+    .year-group { position: relative; padding-left: 34px; margin-bottom: 44px; }
+    .year-group::before { content: ""; position: absolute; left: 7px; top: 42px; bottom: -24px; width: 1px; background: var(--line); }
+    .year-heading { font-family: Georgia, serif; font-size: 2.3rem; font-weight: 500; margin-bottom: 18px; }
+    .month-label { color: var(--muted); font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; margin: 18px 0 10px; }
+    .event-card { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 15px 18px; margin-bottom: 10px; }
+    .event-card::before { content: ""; position: absolute; left: -31px; width: 9px; height: 9px; border-radius: 50%; background: #dce6ff; box-shadow: 0 0 0 4px rgba(122, 162, 255, 0.18); }
+    .event-title { font-family: Georgia, serif; font-size: 1.15rem; color: var(--text); }
+    .event-meta { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .tag { font-size: 0.72rem; color: var(--muted); border: 1px solid var(--border); padding: 2px 8px; border-radius: 999px; }
+    .date { font-size: 0.78rem; letter-spacing: 0.08em; color: var(--muted); min-width: 64px; text-align: right; }
+    footer { margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.85rem; }
+    .scrubber { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(8, 10, 15, 0.92); backdrop-filter: blur(12px); border-top: 1px solid var(--border); padding: 10px 18px 14px; z-index: 50; }
+    .scrubber-inner { max-width: 920px; margin: 0 auto; }
+    .bars { display: grid; grid-template-columns: repeat(var(--cols, 12), 1fr); gap: 4px; align-items: end; height: 36px; margin-bottom: 6px; }
+    .bar-btn { background: rgba(255, 255, 255, 0.24); border: none; border-radius: 3px 3px 0 0; cursor: pointer; height: var(--h, 30%); }
+    .bar-btn:hover, .bar-btn.active { background: var(--accent); }
+    .labels { display: grid; grid-template-columns: repeat(var(--cols, 12), 1fr); gap: 4px; text-align: center; font-size: 0.72rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <h1>The Road to AGI</h1>
+    <p class="subtitle">This timeline attempts to tell the story of the last decade in artificial intelligence, from cultural trends to technical advancements.</p>
+    <div class="toolbar">
+      <div class="filters" id="filters"></div>
+      <input class="search" id="search" type="search" placeholder="Search events..." />
+    </div>
+    <div id="timeline"></div>
+    <footer>© 2027 AGI Timeline clone • Created by James Campbell &amp; Emiliano Garcia-Lopez</footer>
+  </main>
+  <nav class="scrubber" aria-label="Year scrubber"><div class="scrubber-inner"><div class="bars" id="bars"></div><div class="labels" id="labels"></div></div></nav>
+  <script>
+    const EVENTS = [
+      {year:2015,month:"November",date:"NOV 9",title:"TensorFlow",category:"Research"},
+      {year:2015,month:"December",date:"DEC 11",title:"OpenAI founded",category:"Business"},
+      {year:2016,month:"March",date:"MAR 9",title:"AlphaGo",category:"Models"},
+      {year:2016,month:"August",date:"AUG 31",title:"PyTorch",category:"Research"},
+      {year:2017,month:"January",date:"JAN 5",title:"Asilomar Conference",category:"Policy"},
+      {year:2017,month:"June",date:"JUN 12",title:"Attention is All You Need",category:"Research"},
+      {year:2017,month:"June",date:"JUN 12",title:"RLHF",category:"Research"},
+      {year:2017,month:"July",date:"JUL 20",title:"PPO",category:"Research"},
+      {year:2018,month:"June",date:"JUN 11",title:"GPT-1",category:"Models"},
+      {year:2018,month:"October",date:"OCT 11",title:"BERT",category:"Models"},
+      {year:2019,month:"February",date:"FEB 14",title:"GPT-2",category:"Models"},
+      {year:2020,month:"January",date:"JAN 23",title:"Scaling Laws",category:"Research"},
+      {year:2020,month:"May",date:"MAY 28",title:"GPT-3",category:"Models"},
+      {year:2020,month:"December",date:"DEC 23",title:"MuZero",category:"Models"},
+      {year:2021,month:"January",date:"JAN 5",title:"DALL-E",category:"Models"},
+      {year:2021,month:"May",date:"MAY 28",title:"Anthropic founded",category:"Business"},
+      {year:2021,month:"June",date:"JUN 21",title:"LoRA",category:"Research"},
+      {year:2021,month:"June",date:"JUN 29",title:"GitHub Copilot",category:"Business"},
+      {year:2022,month:"January",date:"JAN 27",title:"InstructGPT",category:"Research"},
+      {year:2022,month:"January",date:"JAN 28",title:"Chain-of-Thought Prompting",category:"Research"},
+      {year:2022,month:"March",date:"MAR 29",title:"Chinchilla",category:"Research"},
+      {year:2022,month:"April",date:"APR 6",title:"DALL-E 2",category:"Models"},
+      {year:2022,month:"May",date:"MAY 12",title:"Gato",category:"Models"},
+      {year:2022,month:"May",date:"MAY 27",title:"Flash Attention",category:"Research"},
+      {year:2022,month:"June",date:"JUN 11",title:"Blake Lemoine fired",category:"Culture"},
+      {year:2022,month:"June",date:"JUN 30",title:"Minerva",category:"Models"},
+      {year:2022,month:"July",date:"JUL 10",title:"e/acc",category:"Culture"},
+      {year:2022,month:"July",date:"JUL 22",title:"AlphaFold 2",category:"Research"},
+      {year:2022,month:"August",date:"AUG 22",title:"Stable Diffusion",category:"Models"},
+      {year:2022,month:"September",date:"SEP 14",title:"Toy Models of Superposition",category:"Research"},
+      {year:2022,month:"September",date:"SEP 30",title:"Optimus",category:"Models"},
+      {year:2022,month:"October",date:"OCT 7",title:"Chip Export Controls",category:"Policy"},
+      {year:2022,month:"November",date:"NOV 30",title:"ChatGPT",category:"Models"},
+      {year:2022,month:"December",date:"DEC 15",title:"Constitutional AI",category:"Research"},
+      {year:2023,month:"February",date:"FEB 17",title:"Bing gaslights NYT reporter",category:"Culture"},
+      {year:2023,month:"February",date:"FEB 24",title:"LLaMA",category:"Models"},
+      {year:2023,month:"March",date:"MAR 6",title:"PaLM-E",category:"Models"},
+      {year:2023,month:"March",date:"MAR 14",title:"GPT-4",category:"Models"},
+      {year:2023,month:"March",date:"MAR 14",title:"Anthropic introduces Claude",category:"Models"},
+      {year:2023,month:"March",date:"MAR 22",title:"FLI letter",category:"Policy"},
+      {year:2023,month:"April",date:"APR 7",title:"Generative Agents",category:"Research"},
+      {year:2023,month:"April",date:"APR 16",title:"AutoGPT",category:"Culture"},
+      {year:2023,month:"April",date:"APR 23",title:"Fake Drake",category:"Culture"},
+      {year:2023,month:"May",date:"MAY 2",title:"Hinton quits Google",category:"Business"},
+      {year:2023,month:"May",date:"MAY 25",title:"Voyager",category:"Research"},
+      {year:2023,month:"May",date:"MAY 29",title:"Direct Preference Optimization",category:"Research"},
+      {year:2023,month:"May",date:"MAY 30",title:"CAIS letter",category:"Policy"},
+      {year:2023,month:"May",date:"MAY 30",title:"NVIDIA reaches $1T",category:"Business"},
+      {year:2023,month:"July",date:"JUL 11",title:"Claude 2",category:"Models"},
+      {year:2023,month:"July",date:"JUL 14",title:"xAI founded",category:"Business"},
+      {year:2023,month:"July",date:"JUL 18",title:"LLaMA 2.0",category:"Models"},
+      {year:2023,month:"July",date:"JUL 21",title:"White House Commitments",category:"Policy"},
+      {year:2023,month:"July",date:"JUL 27",title:"Automated Jailbreaks",category:"Research"},
+      {year:2023,month:"September",date:"SEP 27",title:"Mistral 7B",category:"Models"},
+      {year:2023,month:"October",date:"OCT 5",title:"Anthropic SAE's",category:"Research"},
+      {year:2023,month:"November",date:"NOV 1", title:"UK AI Safety Summit",category:"Policy"},
+      {year:2023,month:"November",date:"NOV 6",title:"GPT-4 Turbo",category:"Models"},
+      {year:2023,month:"November",date:"NOV 17",title:"Altman Board Drama",category:"Business"},
+      {year:2023,month:"November",date:"NOV 23",title:"Q*",category:"Research"},
+      {year:2023,month:"December",date:"DEC 1",title:"Mamba",category:"Models"},
+      {year:2023,month:"December",date:"DEC 6",title:"Google Introduces Gemini",category:"Models"},
+      {year:2024,month:"February",date:"FEB 15",title:"Sora",category:"Models"},
+      {year:2024,month:"March",date:"MAR 4",title:"Claude 3",category:"Models"},
+      {year:2024,month:"March",date:"MAR 12",title:"Devin",category:"Business"},
+      {year:2024,month:"April",date:"APR 11",title:"OpenAI fires leakers",category:"Business"},
+      {year:2024,month:"April",date:"APR 18",title:"LLaMA 3.0",category:"Models"},
+      {year:2024,month:"May",date:"MAY 13",title:"GPT-4o",category:"Models"},
+      {year:2024,month:"May",date:"MAY 14",title:"Ilya quits OpenAI",category:"Business"},
+      {year:2024,month:"May",date:"MAY 21",title:"EU AI Act",category:"Policy"},
+      {year:2024,month:"June",date:"JUN 4",title:"Situational Awareness",category:"Research"},
+      {year:2024,month:"June",date:"JUN 19",title:"SSI founded",category:"Business"},
+      {year:2024,month:"June",date:"JUN 20",title:"Claude 3.5 Sonnet",category:"Models"},
+      {year:2024,month:"August",date:"AUG 23",title:"Cursor",category:"Business"},
+      {year:2024,month:"August",date:"AUG 24",title:"Grok 2",category:"Models"},
+      {year:2024,month:"September",date:"SEP 2",title:"xAI Colossus",category:"Business"},
+      {year:2024,month:"September",date:"SEP 12",title:"o1-preview",category:"Models"},
+      {year:2024,month:"September",date:"SEP 25",title:"Murati quits",category:"Business"},
+      {year:2024,month:"September",date:"SEP 29",title:"SB1047 Vetoed",category:"Policy"},
+      {year:2024,month:"October",date:"OCT 8",title:"Hinton/Hassabis Nobel Prizes",category:"Culture"},
+      {year:2024,month:"October",date:"OCT 11",title:"Machines of Loving Grace",category:"Culture"},
+      {year:2024,month:"October",date:"OCT 22",title:"Claude Computer Use",category:"Models"},
+      {year:2024,month:"November",date:"NOV 1",title:"Trump elected",category:"Policy"},
+      {year:2024,month:"November",date:"NOV 19",title:"China Commission",category:"Policy"},
+      {year:2024,month:"December",date:"DEC 4",title:"David Sacks is AI Czar",category:"Policy"},
+      {year:2024,month:"December",date:"DEC 11",title:"Gemini 2.0",category:"Models"},
+      {year:2024,month:"December",date:"DEC 16",title:"Veo 2",category:"Models"},
+      {year:2024,month:"December",date:"DEC 20",title:"o3 evals",category:"Research"},
+      {year:2024,month:"December",date:"DEC 26",title:"DeepSeek v3",category:"Models"},
